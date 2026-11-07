@@ -1,12 +1,11 @@
 ---
+import type { TimelineItem } from "../../i18n/content";
+
 interface Props {
-    item:string;
-    section:string;
+  item: TimelineItem;
 }
 
-const {
-    item, section
-} = Astro.props;
+const { item } = Astro.props;
 ---
 
 <div class="ele-exp">
@@ -23,28 +22,36 @@ const {
       d="M18 3v8.707"></path><path d="M8 14l-4 -4l4 -4"></path><path
       d="M18 21c0 -6.075 -4.925 -11 -11 -11h-3"></path></svg
   >
-  <h4 data-section={section} data-item={item} data-value="head" >
-    <slot name="h4"/>
-  </h4>
-  {Astro.slots.has("h5") && (
-    <h5 data-section={section} data-item={item} data-value="detail">
-      <slot name="h5"/>
-    </h5>
-  )}
-  <p data-section={section} data-item={item} data-value="obs">
-    <slot name="p"/>
-  </p>
+  <h3>
+    {
+      item.links.map((link, i) => (
+        <>
+          {i > 0 && " / "}
+          <a href={link.href} target="_blank" rel="noopener">{link.label}</a>
+        </>
+      ))
+    }
+    {" - "}{item.period}
+  </h3>
+  {item.role && <p class="role">{item.role}</p>}
+  <p>{item.description}</p>
 </div>
 
 <style>
   .ele-exp {
-    h4,
+    h3,
     p {
       margin: 0;
     }
 
-    h5{
-        margin: 15px 0;
+    h3 {
+      font-size: 25px;
+    }
+
+    .role {
+      margin: 15px 0;
+      font-size: 20px;
+      font-weight: bold;
     }
 
     svg {
@@ -60,5 +67,11 @@ const {
     padding-left: 20px;
     padding-block: 9px;
     border-left: var(--font-color) 3px solid;
+  }
+
+  @media only screen and (max-width: 450px) {
+    .ele-exp h3 {
+      font-size: 22px;
+    }
   }
 </style>

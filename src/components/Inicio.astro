@@ -1,39 +1,28 @@
 ---
 import Config from "../components/sections/Config.astro";
+import { defaultLocale, getContent } from "../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
 ---
 
 <div class="inicio">
-  <Config/>
+  <Config />
   <section class="elin secfoto">
     <img
       class="foto"
-      src="img/mi-foto.png"
-      alt="Foto de Nicolas"
+      src="/img/mi-foto.png"
+      alt={t.ui.photoAlt}
       width="200"
       height="200"
     />
   </section>
   <section class="elin">
-    <h1 data-section="main" data-value="hi">
-      Hola <div class="hand">👋</div><div>,</div> soy Nicolas :)
+    <h1>
+      {t.main.greeting} <span class="hand" aria-hidden="true">👋</span>, {t.main.name}
     </h1>
-    <h3 data-section="main" data-value="profile">
-      Desarrollador Backend. &#x1F1E8;&#x1F1F4;
-    </h3>
-    <p data-section="main" data-value="skills">
-      Con habilidades en tecnologías como Java, Spring, Git, SQL y Javascript.
-    </p>
+    <p class="profile">{t.main.profile}</p>
+    <p>{t.main.skills}</p>
   </section>
 </div>
-
-<script>
-  import {changeLanguage} from '../app.js';
-  document.getElementById("select-language")?.addEventListener("change", (event) => {
-    let target = event.target as HTMLSelectElement;
-    let language = target.value;
-    changeLanguage(language);
-  });
-</script>
 
 <style>
   .inicio {
@@ -50,17 +39,21 @@ import Config from "../components/sections/Config.astro";
     margin-block: auto;
     margin-inline: 20px;
 
-    :first-child {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
+    h1:hover .hand {
+      cursor: default;
+      animation-play-state: running;
     }
+  }
 
-    :hover {
-      .hand {
-        cursor: default;
-        animation-play-state: running;
-      }
+  .profile {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 0 0 10px;
+  }
+
+  @media only screen and (max-width: 450px) {
+    .profile {
+      font-size: 25px;
     }
   }
 
@@ -74,6 +67,12 @@ import Config from "../components/sections/Config.astro";
     border-radius: 50%;
 
     filter: drop-shadow(0 0 10px currentColor);
+  }
+
+  .hand {
+    display: inline-block;
+    animation: greeting 1s infinite alternate;
+    animation-play-state: paused;
   }
 
   @keyframes greeting {

@@ -1,25 +1,23 @@
 ---
-interface Props{
-    text?: string;
-    section: string;
-    value: string;
+interface Props {
+  text: string;
 }
 
-const {text = "Default", section, value} = Astro.props;
+const { text } = Astro.props;
 ---
 
 <div class="subtitulo">
-    <slot/>
-    <h2 data-section={section} data-value={value}>{text}</h2>
+  <slot />
+  <h2>{text}</h2>
 </div>
 
 <style>
-    .subtitulo{
-		display: flex;
-		align-items: center;
-		svg{
-			margin-right: 10px;
-			transition-duration: 0.5s;
-		}
-	}
+  .subtitulo {
+    display: flex;
+    align-items: center;
+    svg {
+      margin-right: 10px;
+      transition-duration: 0.5s;
+    }
+  }
 </style>

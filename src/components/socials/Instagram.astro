@@ -1,9 +1,14 @@
+---
+import { defaultLocale, getContent } from "../../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+---
+
 <a
   target="_blank"
   rel="noopener"
   href="https://www.instagram.com/nicoalp.dev/"
-  title="Mi Instagram"
-  aria-label="Mi Instagram (se abre en una pestaña nueva)"
+  title="Instagram"
+  aria-label={`Instagram (${t.ui.newTab})`}
   class="social-link"
 >
   <svg

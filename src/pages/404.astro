@@ -1,6 +1,9 @@
 ---
 import Config from "../components/sections/Config.astro";
 import Layout from "../layouts/Layout.astro";
+import { content } from "../i18n/content";
+
+const { es, en } = { es: content.es.notFound, en: content.en.notFound };
 const temardos = [
   "yKNxeF4KMsY",
   "pXRviuL6vMY",
@@ -16,12 +19,12 @@ const temardos = [
 ];
 ---
 
-<Layout title="Página no encontrada · nicodev">
+<Layout title={`${es.title} · nicodev`} standalone>
   <main>
     <Config />
     <section class="content">
-      <h1 data-section="404" data-value="title">Página no encontrada</h1>
-      <h4 data-section="404" data-value="text">Pero te dejo con este tema</h4>
+      <h1 data-en={en.title}>{es.title}</h1>
+      <p class="lead" data-en={en.text}>{es.text}</p>
       <iframe
         id="song"
         data-songs={JSON.stringify(temardos)}
@@ -35,8 +38,6 @@ const temardos = [
 </Layout>
 
 <script>
-  import { changeLanguage } from "../app.js";
-
   const song = document.getElementById("song") as HTMLIFrameElement | null;
   if (song?.dataset.songs) {
     const songs: string[] = JSON.parse(song.dataset.songs);
@@ -44,13 +45,21 @@ const temardos = [
     song.src = `https://www.youtube-nocookie.com/embed/${id}`;
   }
 
-  document
-    .getElementById("select-language")
-    ?.addEventListener("change", (event) => {
-      let target = event.target as HTMLSelectElement;
-      let language = target.value;
-      changeLanguage(language);
+  // El 404 es una sola página estática: se traduce en cliente con textContent
+  let language: string | null = null;
+  try {
+    language = localStorage.getItem("language");
+  } catch {}
+  language ??= navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+
+  if (language === "en") {
+    document.documentElement.lang = "en";
+    document.querySelectorAll<HTMLElement>("[data-en]").forEach((el) => {
+      el.textContent = el.dataset.en ?? el.textContent;
     });
+    const select = document.querySelector<HTMLSelectElement>("#select-language");
+    if (select) select.value = "en";
+  }
 </script>
 
 <style>
@@ -69,8 +78,13 @@ const temardos = [
   }
 
   h1,
-  h4 {
+  .lead {
     margin: 0;
+  }
+
+  .lead {
+    font-size: 25px;
+    font-weight: bold;
   }
 
   iframe {

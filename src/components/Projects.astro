@@ -1,16 +1,15 @@
 ---
 import Subtitle from "./sections/Subtitle.astro";
 import ProjectSymbol from "./sections/ProjectSymbol.astro";
+import { defaultLocale, getContent } from "../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
 ---
 
-
 <section id="project" class="fade">
-    <Subtitle text="Proyectos" section="projects" value="subtitle">
-        <ProjectSymbol/>
-    </Subtitle>
-    <div data-section="projects" data-value="content">
-        En proceso ⚙️...
-    </div>
+  <Subtitle text={t.projects.subtitle}>
+    <ProjectSymbol />
+  </Subtitle>
+  <p>{t.projects.content}</p>
 </section>
 
 <style>

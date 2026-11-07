@@ -1,7 +1,12 @@
+---
+import { defaultLocale, getContent } from "../../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+---
+
 <a
   href="mailto:nicoalpi258@gmail.com"
-  title="Mi correo"
-  aria-label="Enviarme un correo"
+  title={t.ui.email}
+  aria-label={t.ui.email}
   class="social-link"
 >
   <svg

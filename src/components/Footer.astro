@@ -1,7 +1,12 @@
+---
+import { defaultLocale, getContent } from "../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+---
+
 <footer>
-    <p>Bogotá, Colombia &#x1F1E8;&#x1F1F4;.</p>
-    <p data-section="footer" data-value="madeby">Hecho por Nico :)</p>
-    <a href="https://www.lovebutton.org/" rel="noopener" target="_blank" class="heart">❤️</a>
+    <p>{t.footer.location}</p>
+    <p>{t.footer.madeBy}</p>
+    <a href="https://www.lovebutton.org/" rel="noopener" target="_blank" class="heart" aria-label="Love Button">❤️</a>
 </footer>
 
 <style>

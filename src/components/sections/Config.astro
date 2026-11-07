@@ -1,15 +1,27 @@
 ---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { defaultLocale, getContent } from "../../i18n/content";
 
+const locale = Astro.currentLocale ?? defaultLocale;
+const t = getContent(locale);
 ---
 
 <section class="language">
-  <select name="language" id="select-language" title="Idioma" aria-label="Idioma">
-    <option value="es"> &#x1F1E8;&#x1F1F4; ES</option>
-    <option value="en"> 🇬🇧 EN</option>
+  <select
+    name="language"
+    id="select-language"
+    title={t.ui.language}
+    aria-label={t.ui.language}
+    data-es={getRelativeLocaleUrl("es")}
+    data-en={getRelativeLocaleUrl("en")}
+  >
+    <option value="es" selected={locale === "es"}>🇨🇴 ES</option>
+    <option value="en" selected={locale === "en"}>🇬🇧 EN</option>
   </select>
 </section>
 <section class="theme">
   <svg
+    aria-hidden="true"
     class="icon icon-tabler icon-tabler-sun sun"
     width="30"
     height="30"
@@ -25,10 +37,11 @@
     ></path></svg
   >
   <div id="theme-switch">
-    <input type="checkbox" role="switch" name="theme" id="switch" title="Cambiar tema" aria-label="Modo oscuro" />
+    <input type="checkbox" role="switch" name="theme" id="switch" title={t.ui.darkMode} aria-label={t.ui.darkMode} />
     <div id="selector"></div>
   </div>
   <svg
+    aria-hidden="true"
     class="icon icon-tabler icon-tabler-moon moon"
     width="25"
     height="25"
@@ -43,6 +56,34 @@
     ></path></svg
   >
 </section>
+
+<script>
+  const root = document.documentElement;
+
+  // Tema: el valor inicial ya lo aplicó el script inline del <head>
+  const switcher = document.querySelector<HTMLInputElement>("#switch");
+  if (switcher) {
+    switcher.checked = root.dataset.theme === "dark";
+    switcher.addEventListener("change", () => {
+      const theme = switcher.checked ? "dark" : "light";
+      root.dataset.theme = theme;
+      try {
+        localStorage.setItem("theme", theme);
+      } catch {}
+    });
+  }
+
+  // Idioma: cada idioma tiene su propia URL (/ y /en/)
+  const select = document.querySelector<HTMLSelectElement>("#select-language");
+  select?.addEventListener("change", () => {
+    const language = select.value;
+    try {
+      localStorage.setItem("language", language);
+    } catch {}
+    const target = select.dataset[language];
+    if (target) window.location.href = target;
+  });
+</script>
 
 <style>
   .language {

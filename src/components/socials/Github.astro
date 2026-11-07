@@ -1,9 +1,14 @@
+---
+import { defaultLocale, getContent } from "../../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+---
+
 <a
   target="_blank"
   rel="noopener"
   href="https://github.com/Nico258"
-  title="Mi GitHub"
-  aria-label="Mi GitHub (se abre en una pestaña nueva)"
+  title="GitHub"
+  aria-label={`GitHub (${t.ui.newTab})`}
   class="social-link"
 >
   <svg

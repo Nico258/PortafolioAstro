@@ -1,34 +1,15 @@
 ---
 import AboutSymbol from "./sections/AboutSymbol.astro";
 import Subtitle from "./sections/Subtitle.astro";
+import { defaultLocale, getContent } from "../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
 ---
 
 <article id="about" class="fade">
-    <Subtitle text="Sobre Mi" section="about" value="subtitle">
-        <AboutSymbol/>
-    </Subtitle>
-    <div data-section="about" data-value="content">
-        <p>
-            Soy un apasionado por el desarrollo desde mis días de colegio cuando mi profesor de informática me
-            presentó <a href="https://scratch.mit.edu/" target="_blank" rel="noopener">Scratch</a>, poco después el
-            interés aumentó cuando conocí <a href="https://code.org/" target="_blank" rel="noopener">code.org</a>.
-            Durante un tiempo, me sumergí
-            en la programación en bloques antes de adentrarme con los lenguajes de programación.
-        </p>
-        <p>
-            Cursé la carrera <strong>Tecnología en Informática</strong>, allí conocí varias herramientas de
-            desarrollo. Desde
-            entonces y debido a la constante evolución de la tecnología, me convertí en un autodidacta. Actualmente
-            intento poner en práctica todo mi conocimiento, tanto en mi trabajo como en los proyectos que realizo.
-        </p>
-        <p>
-            Debido a mi visión de crear soluciones que mejoran la vida de los demás, aplico todo lo que aprendo en
-            proyectos que siento que son prácticos no solo para mi, si no para todas las personas que puedan llegar
-            a visitarlos. Pero no toda mi vida es programación, en mis tiempos libres me gusta ejercitarme,
-            compartir con mi familia, jugar videojuegos con mis amigos y fortalecer mi otra pasión,<strong> la música</strong> (Actualmente toco la guitarra 🎸, el ukelele 🎵, piano en progreso 🎹).
-        </p>
-    </div>
-    
+  <Subtitle text={t.about.subtitle}>
+    <AboutSymbol />
+  </Subtitle>
+  {t.about.paragraphsHtml.map((html) => <p set:html={html} />)}
 </article>
 
 <style>

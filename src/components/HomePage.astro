@@ -1,0 +1,31 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Inicio from "./Inicio.astro";
+import About from "./About.astro";
+import Experience from "./Experience.astro";
+import Study from "./Study.astro";
+---
+
+<Layout>
+	<main>
+		<Inicio />
+		<Experience />
+		<Study />
+		<About />
+	</main>
+</Layout>
+
+<style is:global>
+	.fade{
+		animation: fade linear both;
+		animation-timeline: view();
+		animation-range: entry 15% cover 25%;
+
+		&:hover{
+			.subtitulo svg{
+				transform: scale(1.1) translateX(1%);
+			}
+		}
+	}
+
+</style>

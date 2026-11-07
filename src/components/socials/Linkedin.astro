@@ -1,9 +1,14 @@
+---
+import { defaultLocale, getContent } from "../../i18n/content";
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+---
+
 <a
   target="_blank"
   rel="noopener"
   href="https://www.linkedin.com/in/nicoalp"
-  title="Mi LinkedIn"
-  aria-label="Mi LinkedIn (se abre en una pestaña nueva)"
+  title="LinkedIn"
+  aria-label={`LinkedIn (${t.ui.newTab})`}
   class="social-link"
 >
   <svg
