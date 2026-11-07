@@ -11,6 +11,7 @@ const {
 
 <div class="ele-exp">
   <svg
+    aria-hidden="true"
     class="icon-tabler icon-tabler-arrow-ramp-left-2"
     viewBox="0 0 24 24"
     stroke-width="2"
@@ -25,9 +26,11 @@ const {
   <h4 data-section={section} data-item={item} data-value="head" >
     <slot name="h4"/>
   </h4>
-  <h5 data-section={section} data-item={item} data-value="detail" >
-    <slot name="h5"/>
-  </h5>
+  {Astro.slots.has("h5") && (
+    <h5 data-section={section} data-item={item} data-value="detail">
+      <slot name="h5"/>
+    </h5>
+  )}
   <p data-section={section} data-item={item} data-value="obs">
     <slot name="p"/>
   </p>

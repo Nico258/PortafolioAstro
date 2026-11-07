@@ -26,14 +26,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
+const normalizeLanguage = (language) => (language ?? '').toLowerCase().startsWith('es') ? 'es' : 'en';
+
 const dinamicText = document.querySelectorAll("[data-section]");
 //Cambio de idioma
 export async function changeLanguage (language) {
-    language = language.includes('es') ? 'es':'en';
+    language = normalizeLanguage(language);
     localStorage.setItem("language", language);
-    const json = await fetch(`languages/${language}.json`);
+    document.documentElement.lang = language;
+
+    const select = document.getElementById('select-language');
+    if (select) select.value = language;
+
+    const json = await fetch(`/languages/${language}.json`);
     const text = await json.json();
-    
+
     for(const ttx of dinamicText){
         const section = ttx.dataset.section;
         const value = ttx.dataset.value;
@@ -48,10 +55,6 @@ export async function changeLanguage (language) {
 };
 
 const storageLanguage = localStorage.getItem('language');
-const systemLanguage = window.navigator.userLanguage || window.navigator.language;
+const systemLanguage = window.navigator.language;
 
-const main_language = storageLanguage ?? systemLanguage;
-
-changeLanguage(main_language);
-document.getElementById('select-language').value = main_language;
-
+changeLanguage(storageLanguage ?? systemLanguage);

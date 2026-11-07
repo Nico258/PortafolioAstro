@@ -2,31 +2,32 @@
 import Config from "../components/sections/Config.astro";
 import Layout from "../layouts/Layout.astro";
 const temardos = [
-  "https://www.youtube.com/embed/yKNxeF4KMsY?si=pLkaq62ShtuAXYua",
-  "https://www.youtube.com/embed/pXRviuL6vMY?si=IA_3v-vplSgPp3tC",
-  "https://www.youtube.com/embed/gnvi8DrLJXI?si=cGQUwio8E6vXLwgd",
-  "https://www.youtube.com/embed/q07Gd6Q-7dY?si=lcKse0tYSG_p-Ox1",
-  "https://www.youtube.com/embed/PaoCQHwTPg4?si=SD4Wkq88yO8XAGNI",
-  "https://www.youtube.com/embed/ApXoWvfEYVU?si=j71wyZnbBZB3x9fX",
-  "https://www.youtube.com/embed/n3nPiBai66M?si=4mTqb488_BqMxZIK",
-  "https://www.youtube.com/embed/pAgnJDJN4VA?si=poNOFfIYI4VGM0nS",
-  "https://www.youtube.com/embed/Xhh3_-JRnDc?si=FkTSFC9PAOG_dUr7",
-  "https://www.youtube.com/embed/mWRsgZuwf_8?si=35bOhAUbmVKxYNTy",
-  "https://www.youtube.com/embed/qHm9MG9xw1o?si=EwHukGoQR6fP7Vqz",
+  "yKNxeF4KMsY",
+  "pXRviuL6vMY",
+  "gnvi8DrLJXI",
+  "q07Gd6Q-7dY",
+  "PaoCQHwTPg4",
+  "ApXoWvfEYVU",
+  "n3nPiBai66M",
+  "pAgnJDJN4VA",
+  "Xhh3_-JRnDc",
+  "mWRsgZuwf_8",
+  "qHm9MG9xw1o",
 ];
-
-const src = temardos[Math.floor(Math.random() * 9)];
 ---
 
-<Layout title="nicodev">
+<Layout title="Página no encontrada · nicodev">
   <main>
     <Config />
     <section class="content">
       <h1 data-section="404" data-value="title">Página no encontrada</h1>
       <h4 data-section="404" data-value="text">Pero te dejo con este tema</h4>
       <iframe
-        src={src}
+        id="song"
+        data-songs={JSON.stringify(temardos)}
         title="YouTube video player"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       ></iframe>
     </section>
@@ -35,6 +36,14 @@ const src = temardos[Math.floor(Math.random() * 9)];
 
 <script>
   import { changeLanguage } from "../app.js";
+
+  const song = document.getElementById("song") as HTMLIFrameElement | null;
+  if (song?.dataset.songs) {
+    const songs: string[] = JSON.parse(song.dataset.songs);
+    const id = songs[Math.floor(Math.random() * songs.length)];
+    song.src = `https://www.youtube-nocookie.com/embed/${id}`;
+  }
+
   document
     .getElementById("select-language")
     ?.addEventListener("change", (event) => {

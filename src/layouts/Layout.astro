@@ -2,29 +2,36 @@
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 interface Props {
-  title: string;
+  title?: string;
+  description?: string;
 }
 
-const { title } = Astro.props;
+const {
+  title = "Nicolas | Desarrollador Backend · nicodev",
+  description = "Hola 👋, soy Nicolas :) Desarrollador Backend de Colombia 🇨🇴 con experiencia en Java, Spring, SQL y JavaScript.",
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL("/img/mi-foto.png", Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta
-      name="description"
-      content="Hola 👋, soy Nicolas :) Desarrollador Fullstack de Colombia. 🇨🇴"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      href="img/nerd-glasses.png"
-    />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/img/nerd-glasses.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <meta property="og:title" content="Portafolio nicodev" />
-    <meta property="og:image" content="img/mi-foto.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nicodev" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
 
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
@@ -39,19 +46,20 @@ const { title } = Astro.props;
 <style is:global>
   @font-face {
     font-family: "Exo2";
-    src: url("fonts/Exo2-Medium.ttf") format("truetype");
+    src: url("/fonts/Exo2-Medium.ttf") format("truetype");
+    font-display: swap;
   }
   :root[data-theme="light"] {
     --bg-color: #d8d7d7;
     --font-color: #161515;
-    --background: url(img/fondo-claro.jpg);
+    --background: url(/img/fondo-claro.jpg);
   }
 
   :root[data-theme="dark"] {
     --bg-color: #232222;
     --font-color: #eeecec;
     --transform-option: translateX(100%);
-    --background: url(img/fondo-oscurojpg.jpg);
+    --background: url(/img/fondo-oscuro.jpg);
   }
 
   .icon {
@@ -106,6 +114,23 @@ const { title } = Astro.props;
 
   a:hover {
     cursor: pointer;
+  }
+
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible + #selector {
+    outline: 2px solid var(--font-color);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 
   /*Fuentes en el celular*/
