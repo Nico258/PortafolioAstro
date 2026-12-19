@@ -2,26 +2,33 @@
 import { defaultLocale, getContent } from "../../i18n/content";
 import Icon from "./Icon.astro";
 
+interface Props {
+  /** Lista vertical con icono y nombre, en vez de solo iconos. */
+  labels?: boolean;
+}
+
+const { labels = false } = Astro.props;
 const t = getContent(Astro.currentLocale ?? defaultLocale);
 const links = [
   { name: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/nicoalp", external: true },
   { name: "instagram", label: "Instagram", href: "https://www.instagram.com/nicoalp.dev/", external: true },
   { name: "github", label: "GitHub", href: "https://github.com/Nico258", external: true },
-  { name: "mail", label: t.ui.email, href: "mailto:nicoalpi258@gmail.com", external: false },
+  { name: "mail", label: t.ui.mail, href: "mailto:nicoalpi258@gmail.com", external: false },
 ] as const;
 ---
 
-<ul class="socials">
+<ul class:list={["socials", { labeled: labels }]}>
   {
     links.map((link) => (
       <li>
         <a
           href={link.href}
           aria-label={link.external ? `${link.label} (${t.ui.newTab})` : link.label}
-          title={link.label}
+          title={labels ? undefined : link.label}
           {...(link.external ? { target: "_blank", rel: "noopener" } : {})}
         >
           <Icon name={link.name} size={20} />
+          {labels && <span>{link.label}</span>}
         </a>
       </li>
     ))
@@ -48,5 +55,24 @@ const links = [
   a:hover {
     color: var(--fg);
     background: var(--surface);
+  }
+
+  /* Variante con nombres */
+  .labeled {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .labeled a {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: auto;
+    height: auto;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    color: var(--fg);
+    font-weight: 500;
   }
 </style>

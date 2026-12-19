@@ -1,6 +1,7 @@
 ---
 import { defaultLocale, getContent } from "../i18n/content";
 import Layout from "../layouts/Layout.astro";
+import ContactCard from "./ContactCard.astro";
 import { Image } from "astro:assets";
 import photo from "../assets/foto-meli.webp";
 import Icon from "./ui/Icon.astro";
@@ -30,7 +31,7 @@ const timelines = [
           <a class="btn primary" href={hero.cvHref} target="_blank" rel="noopener">
             {hero.cv}<Icon name="external" size={16} />
           </a>
-          <a class="btn" href="#experience">{hero.experience}</a>
+          <button type="button" class="btn" popovertarget="contact-card">{hero.contact}</button>
         </div>
       </div>
     </section>
@@ -96,6 +97,7 @@ const timelines = [
       </div>
     </section>
   </main>
+  <ContactCard />
 </Layout>
 
 <style>
@@ -168,6 +170,8 @@ const timelines = [
     padding: 0.65rem 1.25rem;
     border: 1px solid var(--border);
     border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
     font-size: 0.9375rem;
     font-weight: 500;
     transition: background-color 150ms, border-color 150ms;

@@ -1,0 +1,45 @@
+---
+import { defaultLocale, getContent } from "../i18n/content";
+import Socials from "./ui/Socials.astro";
+
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+---
+
+<!-- Popover nativo: se cierra con Esc, al tocar fuera o al elegir un enlace -->
+<div id="contact-card" class="card" role="dialog" aria-labelledby="contact-title" popover>
+  <h2 id="contact-title">{t.nav.contact}</h2>
+  <Socials labels />
+</div>
+
+<script>
+  const card = document.getElementById("contact-card");
+  card?.addEventListener("click", (event) => {
+    if ((event.target as HTMLElement).closest("a")) card.hidePopover();
+  });
+</script>
+
+<style>
+  .card {
+    width: min(21rem, 100% - 2rem);
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
+    overflow: auto;
+  }
+
+  .card::backdrop {
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>

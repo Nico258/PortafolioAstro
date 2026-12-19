@@ -39,7 +39,7 @@ interface Content {
     darkMode: string;
     photoAlt: string;
     newTab: string;
-    email: string;
+    mail: string;
     theme: string;
     skip: string;
     home: string;
@@ -51,6 +51,7 @@ interface Content {
     projects: string;
     education: string;
     about: string;
+    contact: string;
   };
   hero: {
     name: string;
@@ -63,7 +64,7 @@ interface Content {
     work: string;
     cv: string;
     cvHref: string;
-    experience: string;
+    contact: string;
   };
   exp: { subtitle: string; items: TimelineItem[] };
   study: { subtitle: string; items: TimelineItem[] };
@@ -91,13 +92,13 @@ export const content: Record<Locale, Content> = {
       darkMode: "Modo oscuro",
       photoAlt: "Foto de Nicolas",
       newTab: "se abre en una pestaña nueva",
-      email: "Enviarme un correo",
+      mail: "Correo",
       theme: "Cambiar tema",
       skip: "Saltar al contenido",
       home: "Inicio",
       menu: "Menú",
     },
-    nav: { label: "Principal", experience: "Experiencia", projects: "Proyectos", education: "Estudios", about: "Sobre mí" },
+    nav: { label: "Principal", experience: "Experiencia", projects: "Proyectos", education: "Estudios", about: "Sobre mí", contact: "Contacto" },
     hero: {
       name: "Nicolas",
       greeting: "Hola, soy Nicolas",
@@ -110,7 +111,7 @@ export const content: Record<Locale, Content> = {
       work: "Conoce mi trabajo",
       cv: "Ver CV",
       cvHref: "/cv-es.pdf",
-      experience: "Ver experiencia",
+      contact: "Contáctame",
     },
     exp: {
       subtitle: "Experiencia",
@@ -189,13 +190,13 @@ export const content: Record<Locale, Content> = {
       darkMode: "Dark mode",
       photoAlt: "Photo of Nicolas",
       newTab: "opens in a new tab",
-      email: "Send me an email",
+      mail: "Email",
       theme: "Toggle theme",
       skip: "Skip to content",
       home: "Home",
       menu: "Menu",
     },
-    nav: { label: "Main", experience: "Experience", projects: "Projects", education: "Education", about: "About" },
+    nav: { label: "Main", experience: "Experience", projects: "Projects", education: "Education", about: "About", contact: "Contact" },
     hero: {
       name: "Nicolas",
       greeting: "Hi, I'm Nicolas",
@@ -208,7 +209,7 @@ export const content: Record<Locale, Content> = {
       work: "See my work",
       cv: "View CV",
       cvHref: "/cv-en.pdf",
-      experience: "View experience",
+      contact: "Contact me",
     },
     exp: {
       subtitle: "Experience",
