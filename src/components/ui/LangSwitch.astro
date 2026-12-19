@@ -1,0 +1,58 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { defaultLocale, getContent, locales } from "../../i18n/content";
+
+const locale = Astro.currentLocale ?? defaultLocale;
+const t = getContent(locale);
+// Misma página en el otro idioma: se quita el prefijo del idioma actual
+const prefixed = new RegExp(`^/(?:${locales.filter((l) => l !== defaultLocale).join("|")})(?=/|$)`);
+const path = Astro.url.pathname.replace(prefixed, "") || "/";
+---
+
+<nav class="lang" aria-label={t.ui.language}>
+  {
+    locales.map((l, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true">/</span>}
+        <a
+          href={getRelativeLocaleUrl(l, path)}
+          hreflang={l}
+          lang={l}
+          data-lang={l}
+          aria-current={l === locale ? "true" : undefined}
+        >
+          {l.toUpperCase()}
+        </a>
+      </>
+    ))
+  }
+</nav>
+
+<script>
+  // Recuerda el idioma elegido a mano (lo usa el redirect del <head>)
+  document.querySelector(".lang")?.addEventListener("click", (event) => {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[data-lang]");
+    if (!link) return;
+    try {
+      localStorage.setItem("language", link.dataset.lang ?? "");
+    } catch {}
+  });
+</script>
+
+<style>
+  .lang {
+    display: inline-flex;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .lang a {
+    transition: color 150ms;
+  }
+
+  .lang a:hover,
+  .lang a[aria-current] {
+    color: var(--fg);
+  }
+</style>

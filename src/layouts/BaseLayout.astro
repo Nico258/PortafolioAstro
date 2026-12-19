@@ -1,0 +1,96 @@
+---
+/**
+ * Documento HTML compartido: metadatos, SEO, idioma y tema.
+ * No carga estilos: cada layout/variante aporta los suyos.
+ */
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import { defaultLocale, getContent, locales } from "../i18n/content";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Página sin versión por idioma (p. ej. 404): sin canonical ni hreflang. */
+  standalone?: boolean;
+  /** Páginas de prueba que no deben indexarse. */
+  noindex?: boolean;
+}
+
+const locale = Astro.currentLocale ?? defaultLocale;
+const t = getContent(locale);
+const {
+  title = t.meta.title,
+  description = t.meta.description,
+  standalone = false,
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL("/img/mi-foto.png", Astro.site);
+---
+
+<!doctype html>
+<html lang={locale} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Aplica el tema antes del primer pintado para evitar el parpadeo -->
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    {
+      !standalone && (
+        <script
+          is:inline
+          define:vars={{ locale, urls: Object.fromEntries(locales.map((l) => [l, getRelativeLocaleUrl(l)])) }}
+        >
+          // Respeta el idioma elegido manualmente en una visita anterior
+          try {
+            const saved = localStorage.getItem("language");
+            if (saved && saved !== locale && urls[saved]) location.replace(urls[saved]);
+          } catch {}
+        </script>
+      )
+    }
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" href="/img/nerd-glasses.png" />
+    <slot name="head" />
+    {
+      !standalone && (
+        <>
+          <link rel="canonical" href={canonical} />
+          {locales.map((l) => (
+            <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLocale)} />
+        </>
+      )
+    }
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nicodev" />
+    <meta property="og:locale" content={t.meta.ogLocale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

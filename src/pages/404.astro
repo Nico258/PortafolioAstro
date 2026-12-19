@@ -1,10 +1,9 @@
 ---
-import Config from "../components/sections/Config.astro";
 import Layout from "../layouts/Layout.astro";
 import { content } from "../i18n/content";
 
 const { es, en } = { es: content.es.notFound, en: content.en.notFound };
-const temardos = [
+const songs = [
   "yKNxeF4KMsY",
   "pXRviuL6vMY",
   "gnvi8DrLJXI",
@@ -20,20 +19,17 @@ const temardos = [
 ---
 
 <Layout title={`${es.title} · nicodev`} standalone>
-  <main>
-    <Config />
-    <section class="content">
-      <h1 data-en={en.title}>{es.title}</h1>
-      <p class="lead" data-en={en.text}>{es.text}</p>
-      <iframe
-        id="song"
-        data-songs={JSON.stringify(temardos)}
-        title="YouTube video player"
-        loading="lazy"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      ></iframe>
-    </section>
+  <main id="main" class="content">
+    <h1 data-en={en.title}>{es.title}</h1>
+    <p class="lead" data-en={en.text}>{es.text}</p>
+    <iframe
+      id="song"
+      data-songs={JSON.stringify(songs)}
+      title="YouTube video player"
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    ></iframe>
   </main>
 </Layout>
 
@@ -57,45 +53,38 @@ const temardos = [
     document.querySelectorAll<HTMLElement>("[data-en]").forEach((el) => {
       el.textContent = el.dataset.en ?? el.textContent;
     });
-    const select = document.querySelector<HTMLSelectElement>("#select-language");
-    if (select) select.value = "en";
   }
 </script>
 
 <style>
-  main {
-    margin: 0 50px;
-    padding: 35px 0;
-  }
   .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.75rem;
     min-height: 62vh;
+    padding: 3rem var(--gutter);
+    text-align: center;
   }
 
-  h1,
-  .lead {
-    margin: 0;
+  h1 {
+    font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
 
   .lead {
-    font-size: 25px;
-    font-weight: bold;
+    color: var(--muted);
   }
 
   iframe {
-    border: 0;
-    border-radius: 20px;
-    margin-top: 20px;
-
-    aspect-ratio: 16/9;
-    width: 60%;
+    width: 100%;
+    max-width: 43.75rem;
+    min-width: min(18.75rem, 100%);
+    aspect-ratio: 16 / 9;
     height: auto;
-    min-width: 300px;
-    max-width: 700px;
+    margin-top: 1rem;
+    border: 0;
+    border-radius: var(--radius);
   }
 </style>

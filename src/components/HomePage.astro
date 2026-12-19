@@ -1,31 +1,352 @@
 ---
+import { defaultLocale, getContent } from "../i18n/content";
 import Layout from "../layouts/Layout.astro";
-import Inicio from "./Inicio.astro";
-import About from "./About.astro";
-import Experience from "./Experience.astro";
-import Study from "./Study.astro";
+import { Image } from "astro:assets";
+import photo from "../assets/foto-meli.webp";
+import Icon from "./ui/Icon.astro";
+
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+const { hero } = t;
+
+const noDot = (text: string) => text.replace(/\.$/, "");
+
+const timelines = [
+  { id: "experience", icon: "experience", label: t.nav.experience, items: t.exp.items },
+  { id: "education", icon: "education", label: t.nav.education, items: t.study.items },
+] as const;
 ---
 
 <Layout>
-	<main>
-		<Inicio />
-		<Experience />
-		<Study />
-		<About />
-	</main>
+  <main id="main" class="content">
+    <section class="hero">
+      <Image class="avatar" src={photo} alt={t.ui.photoAlt} width={384} height={384} fit="cover" position="top" loading="eager" />
+      <div class="head">
+        <h1>{hero.greeting}</h1>
+        <p class="role">{hero.roleAt}</p>
+      </div>
+      <div class="body">
+        <p class="intro">{hero.intro}</p>
+        <div class="actions">
+          <a class="btn primary" href={hero.cvHref} target="_blank" rel="noopener">
+            {hero.cv}<Icon name="external" size={16} />
+          </a>
+          <a class="btn" href="#experience">{hero.experience}</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section" aria-labelledby="projects-title">
+      <h2 id="projects-title"><Icon name="projects" size={22} />{t.projects.subtitle}</h2>
+      <ul class="cards">
+        {
+          t.projects.items.map((project) => (
+            <li class="card">
+              <h3>{project.title}</h3>
+              <ul class="chips">
+                {project.tags.map((tag) => <li>{tag}</li>)}
+              </ul>
+              <p>{project.description}</p>
+              {project.links && (
+                <ul class="card-links">
+                  {project.links.map((link) => (
+                    <li>
+                      <a href={link.href} target="_blank" rel="noopener">
+                        {link.label}
+                        <Icon name="external" size={14} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      timelines.map((section) => (
+        <section id={section.id} class="section" aria-labelledby={`${section.id}-title`}>
+          <h2 id={`${section.id}-title`}><Icon name={section.icon} size={22} />{section.label}</h2>
+          <ol class="timeline">
+            {section.items.map((item) => (
+              <li>
+                <h3>
+                  {item.links.map((link, i) => (
+                    <>
+                      {i > 0 && " / "}
+                      {link.href ? <a href={link.href} target="_blank" rel="noopener">{link.label}</a> : link.label}
+                    </>
+                  ))}
+                  <span class="period"> · {item.period}</span>
+                </h3>
+                {item.role && <p class="meta">{noDot(item.role)}</p>}
+                <p class="text">{item.description}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+
+    <section id="about" class="section" aria-labelledby="about-title">
+      <h2 id="about-title"><Icon name="about" size={22} />{t.about.subtitle}</h2>
+      <div class="prose">
+        {t.about.paragraphsHtml.map((html) => <p set:html={html} />)}
+      </div>
+    </section>
+  </main>
 </Layout>
 
-<style is:global>
-	.fade{
-		animation: fade linear both;
-		animation-timeline: view();
-		animation-range: entry 15% cover 25%;
+<style>
+  .content {
+    max-width: var(--content);
+    margin-inline: auto;
+    padding: clamp(2.5rem, 7vw, 5rem) var(--gutter) 3rem;
+  }
 
-		&:hover{
-			.subtitulo svg{
-				transform: scale(1.1) translateX(1%);
-			}
-		}
-	}
+  /* Hero */
+  h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
 
+  .hero {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    grid-template-areas:
+      "photo head"
+      "photo body";
+    align-items: center;
+    gap: 0.75rem 2rem;
+  }
+
+  .avatar {
+    grid-area: photo;
+    width: 12rem;
+    height: 12rem;
+    border-radius: var(--radius);
+    object-fit: cover;
+  }
+
+  .head {
+    grid-area: head;
+    align-self: end;
+  }
+
+  .body {
+    grid-area: body;
+    align-self: start;
+  }
+
+  .role {
+    margin-top: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .intro {
+    max-width: 32rem;
+    font-size: 1.0625rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: background-color 150ms, border-color 150ms;
+  }
+
+  .btn:hover {
+    border-color: var(--muted);
+  }
+
+  .btn.primary {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .btn.primary:hover {
+    opacity: 0.85;
+  }
+
+  /* Secciones */
+  .section {
+    margin-top: clamp(3rem, 8vw, 4.5rem);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  /* Proyectos */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+  }
+
+  /* Subgrid: título, etiquetas, texto y enlace se alinean entre tarjetas */
+  .card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 150ms;
+  }
+
+  .card:hover {
+    border-color: var(--muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0.4rem;
+  }
+
+  .chips li {
+    padding: 0.1rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .card p {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .card-links {
+    font-size: 0.875rem;
+  }
+
+  .card-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  /* Línea de tiempo (experiencia y estudios) */
+  .timeline {
+    display: grid;
+    gap: 1.5rem;
+    margin-left: 0.3rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--border);
+  }
+
+  .timeline li {
+    position: relative;
+  }
+
+  .timeline li::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    left: calc(-1.5rem - 0.3rem - 0.5px);
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--fg);
+  }
+
+  .timeline h3 a {
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 150ms;
+  }
+
+  .timeline h3 a:hover {
+    text-decoration-color: var(--fg);
+  }
+
+  .period {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .meta {
+    margin-top: 0.15rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .text {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  /* Sobre mí */
+  .prose {
+    display: grid;
+    gap: 1rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .prose :global(strong) {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .prose :global(a) {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (max-width: 40rem) {
+    .hero {
+      grid-template-columns: 6.5rem 1fr;
+      grid-template-areas:
+        "photo head"
+        "body body";
+      gap: 1.25rem 1rem;
+    }
+
+    .avatar {
+      width: 6.5rem;
+      height: 6.5rem;
+    }
+  }
 </style>

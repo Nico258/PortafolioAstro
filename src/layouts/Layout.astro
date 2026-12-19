@@ -1,223 +1,44 @@
 ---
-import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/base.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import { defaultLocale, getContent, locales } from "../i18n/content";
+import { defaultLocale, getContent } from "../i18n/content";
+import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
   title?: string;
   description?: string;
-  /** Página sin versión por idioma (p. ej. 404): sin canonical ni hreflang. */
+  /** Página sin versión por idioma (p. ej. 404): sin navegación ni selector de idioma. */
   standalone?: boolean;
 }
 
-const locale = Astro.currentLocale ?? defaultLocale;
-const t = getContent(locale);
-const {
-  title = t.meta.title,
-  description = t.meta.description,
-  standalone = false,
-} = Astro.props;
-
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("/img/mi-foto.png", Astro.site);
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+const { standalone = false } = Astro.props;
 ---
 
-<!doctype html>
-<html lang={locale} data-theme="light">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <!-- Aplica el tema antes del primer pintado para evitar el parpadeo -->
-    <script is:inline>
-      (() => {
-        let theme;
-        try {
-          theme = localStorage.getItem("theme");
-        } catch {}
-        if (theme !== "light" && theme !== "dark") {
-          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        }
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
-    {
-      !standalone && (
-        <script
-          is:inline
-          define:vars={{ locale, urls: Object.fromEntries(locales.map((l) => [l, getRelativeLocaleUrl(l)])) }}
-        >
-          // Respeta el idioma elegido manualmente en una visita anterior
-          try {
-            const saved = localStorage.getItem("language");
-            if (saved && saved !== locale && urls[saved]) location.replace(urls[saved]);
-          } catch {}
-        </script>
-      )
-    }
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/png" href="/img/nerd-glasses.png" />
-    <link rel="preload" href="/fonts/Exo2-Medium.ttf" as="font" type="font/ttf" crossorigin />
-    {
-      !standalone && (
-        <>
-          <link rel="canonical" href={canonical} />
-          {locales.map((l) => (
-            <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l)} />
-          ))}
-          <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLocale)} />
-        </>
-      )
-    }
-    <link rel="sitemap" href="/sitemap-index.xml" />
+<BaseLayout {...Astro.props}>
+  <a class="skip-link" href="#main">{t.ui.skip}</a>
+  <Header standalone={standalone} />
+  <slot />
+  <Footer />
+</BaseLayout>
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="nicodev" />
-    <meta property="og:locale" content={t.meta.ogLocale} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary" />
-
-    <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-  </head>
-  <body>
-    <Header />
-    <slot />
-    <Footer />
-  </body>
-</html>
 <style is:global>
-  @font-face {
-    font-family: "Exo2";
-    src: url("/fonts/Exo2-Medium.ttf") format("truetype");
-    font-display: swap;
-  }
-  :root[data-theme="light"] {
-    --bg-color: #d8d7d7;
-    --font-color: #161515;
-    --background: url(/img/fondo-claro.jpg);
-  }
-
-  :root[data-theme="dark"] {
-    --bg-color: #232222;
-    --font-color: #eeecec;
-    --transform-option: translateX(100%);
-    --background: url(/img/fondo-oscuro.jpg);
-  }
-
-  @keyframes fade {
-    from {
-      opacity: 0%;
-      transform: translateY(30px);
-    }
-
-    to {
-      opacity: 100%;
-    }
-  }
-
-  .icon {
-    stroke: var(--font-color);
+  :root {
+    --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+    --content: 48rem;
+    --gutter: clamp(1.25rem, 4vw, 2rem);
+    --radius: 1rem;
   }
 
   body {
-    margin: 0;
-    font-family: "Exo2", Helvetica, sans-serif;
-    box-sizing: border-box;
-    background-color: var(--bg-color);
-    background-image: var(--background);
-    background-repeat: no-repeat;
-    background-size: cover;
-    color: var(--font-color);
-
-    animation: fade 1500ms ease;
+    font-family: var(--font-sans);
   }
 
-  h1 {
-    font-size: 50px;
-    margin: 20px 0;
-  }
-
-  h2 {
-    font-size: 35px;
-    padding-bottom: 2px;
-  }
-
-  h3 {
-    font-size: 30px;
-  }
-
-  h4 {
-    font-size: 25px;
-  }
-
-  h5 {
-    font-size: 20px;
-  }
-
-  p {
-    font-size: 20px;
-    text-wrap: balance;
-  }
-
-  a {
-    all: unset;
-    font-style: italic;
-    font-weight: bold;
-  }
-
-  a:hover {
-    cursor: pointer;
-  }
-
-  a:focus-visible,
-  select:focus-visible,
-  input:focus-visible + #selector {
-    outline: 2px solid var(--font-color);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
-
-  /*Fuentes en el celular*/
-  @media only screen and (max-width: 450px) {
-    h1 {
-      font-size: 40px;
-      margin: 20px 0;
-    }
-
-    h2 {
-      font-size: 30px;
-      padding-bottom: 2px;
-    }
-
-    h3 {
-      font-size: 25px;
-    }
-
-    h4 {
-      font-size: 22px;
-    }
-
-    h5 {
-      font-size: 20px;
-    }
-
-    p {
-      font-size: 15px;
-      text-wrap: balance;
+  @media (max-width: 810px) {
+    :root {
+      --header-h: 3.75rem;
     }
   }
 </style>

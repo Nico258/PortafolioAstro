@@ -1,115 +1,222 @@
 ---
-import Linkedin from "./socials/Linkedin.astro";
-import Instagram from "./socials/Instagram.astro";
-import Github from "./socials/Github.astro";
-import Mail from "./socials/Mail.astro";
-import Logo from "./Logo.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { defaultLocale, getContent } from "../i18n/content";
+import Icon from "./ui/Icon.astro";
+import LangSwitch from "./ui/LangSwitch.astro";
+import Socials from "./ui/Socials.astro";
+import ThemeToggle from "./ui/ThemeToggle.astro";
+
+interface Props {
+  standalone?: boolean;
+}
+
+const { standalone = false } = Astro.props;
+const locale = Astro.currentLocale ?? defaultLocale;
+const t = getContent(locale);
+const links = [
+  { href: "#projects", label: t.nav.projects },
+  { href: "#experience", label: t.nav.experience },
+  { href: "#education", label: t.nav.education },
+  { href: "#about", label: t.nav.about },
+];
 ---
 
-<header class="header">
-  <section class="eh headtext">
-    <a href="/" class="brand">nicodev</a>
-  </section>
-  <section class="eh logo">
-    <Logo />
-  </section>
-  <section class="eh redes">
-    <div>
-      <Linkedin />
-      <Instagram />
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href={getRelativeLocaleUrl(locale, "/")} aria-label={`nicodev · ${t.ui.home}`}>nicodev</a>
+
+    {
+      !standalone && (
+        <nav class="nav desktop" aria-label={t.nav.label}>
+          <ul>
+            {links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    <div class="tools">
+      {!standalone && <LangSwitch />}
+      <ThemeToggle />
+      <span class="divider desktop" aria-hidden="true"></span>
+      <div class="desktop"><Socials /></div>
+      <button type="button" class="menu-btn" popovertarget="site-menu" aria-label={t.ui.menu}>
+        <span class="open"><Icon name="menu" size={20} /></span>
+        <span class="close"><Icon name="close" size={20} /></span>
+      </button>
     </div>
-    <div>
-      <Github />
-      <Mail />
+
+    <!-- Menú móvil: popover nativo (se cierra con Esc, al tocar fuera o al elegir un enlace) -->
+    <div id="site-menu" class="menu" popover>
+      {
+        !standalone && (
+          <nav aria-label={t.nav.label}>
+            <ul>
+              {links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <div class="menu-socials"><Socials /></div>
     </div>
-  </section>
+  </div>
 </header>
 
+<script>
+  const menu = document.getElementById("site-menu");
+  menu?.addEventListener("click", (event) => {
+    if ((event.target as HTMLElement).closest("a")) menu.hidePopover();
+  });
+</script>
+
 <style>
-  .header {
-    background-color: var(--bg-color);
-    background-image: var(--background);
-    background-repeat: no-repeat;
-    background-size: cover;
-
-    height: auto;
-    width: 100%;
-    max-height: 110px;
-    overflow: hidden;
-
+  .site-header {
     position: sticky;
     top: 0;
-
-    border-bottom: var(--font-color) 2px solid;
-    display: flex;
-
-    z-index: 99;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
   }
 
-  .eh {
-    display: flex;
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 10px 20px;
-
-    flex: 1;
+    gap: 0.5rem 1.5rem;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 0.75rem var(--gutter);
+    min-height: var(--header-h);
   }
 
   .brand {
-    font-size: 35px;
-    font-style: normal;
-    margin-block: 0.83em;
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
   }
 
-  .logo {
-    justify-content: center;
-
-    .left,
-    .right {
-      transition: transform 1s;
-    }
-
-    .left {
-      animation: logo1 2s linear;
-    }
-
-    .right {
-      animation: logo2 2s linear;
-    }
-
-    :hover {
-      .left {
-        transform: translateX(-4px);
-      }
-
-      .right {
-        transform: translateX(4px);
-      }
-    }
-  }
-
-  .redes {
+  .nav ul {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: right;
-
-    svg {
-      transition-duration: 150ms;
-    }
+    gap: 1.5rem;
   }
 
-  .redes div {
+  .nav a {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    transition: color 150ms;
+  }
+
+  .nav a:hover {
+    color: var(--fg);
+  }
+
+  .tools {
+    grid-column: 3;
     display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 0.5rem;
   }
 
-  @keyframes logo1 {
-    from {
-      transform: translateX(-5px);
+  .divider {
+    width: 1px;
+    height: 1.25rem;
+    margin-inline: 0.25rem;
+    background: var(--border);
+  }
+
+  /* Botón del menú: solo en móvil */
+  .menu-btn {
+    display: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .menu-btn span {
+    line-height: 0;
+  }
+
+  .menu-btn .close,
+  .site-header:has(.menu:popover-open) .menu-btn .open {
+    display: none;
+  }
+
+  .site-header:has(.menu:popover-open) .menu-btn .close {
+    display: block;
+  }
+
+  /* Panel del menú */
+  .menu {
+    position: fixed;
+    inset: auto;
+    top: calc(var(--header-h) + 1px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: calc(100dvh - var(--header-h));
+    margin: 0;
+    padding: 0.5rem var(--gutter) 1.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    overflow: auto;
+  }
+
+  .menu::backdrop {
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+  }
+
+  .menu nav a {
+    display: block;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  .menu-socials {
+    display: flex;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 810px) {
+    .bar {
+      grid-template-columns: 1fr auto;
+    }
+
+    .tools {
+      grid-column: auto;
+    }
+
+    .desktop {
+      display: none;
+    }
+
+    .menu-btn {
+      display: grid;
     }
   }
 
-  @keyframes logo2 {
-    from {
-      transform: translateX(5px);
+  /* Si se agranda la ventana con el menú abierto, no debe quedar flotando */
+  @media (min-width: 811px) {
+    .menu {
+      display: none;
     }
   }
 </style>

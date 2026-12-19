@@ -1,0 +1,76 @@
+---
+import { defaultLocale, getContent } from "../../i18n/content";
+import Icon from "./Icon.astro";
+
+const t = getContent(Astro.currentLocale ?? defaultLocale);
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-label={t.ui.theme} aria-pressed="false">
+  <span class="sun"><Icon name="sun" size={18} /></span>
+  <span class="moon"><Icon name="moon" size={18} /></span>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const media = matchMedia("(prefers-color-scheme: dark)");
+  const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+
+  const hasChoice = () => {
+    try {
+      return localStorage.getItem("theme") !== null;
+    } catch {
+      return false;
+    }
+  };
+
+  const apply = (theme: "light" | "dark") => {
+    root.dataset.theme = theme;
+    button?.setAttribute("aria-pressed", String(theme === "dark"));
+  };
+
+  apply(root.dataset.theme === "dark" ? "dark" : "light");
+
+  button?.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    apply(next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+  });
+
+  // Sin elección manual, sigue los cambios del sistema
+  media.addEventListener("change", (event) => {
+    if (!hasChoice()) apply(event.matches ? "dark" : "light");
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    color: var(--muted);
+    transition: color 150ms, background-color 150ms;
+  }
+
+  .theme-toggle:hover {
+    color: var(--fg);
+    background: var(--surface);
+  }
+
+  .theme-toggle span {
+    display: none;
+    line-height: 0;
+  }
+
+  :global(:root[data-theme="light"]) .moon,
+  :global(:root[data-theme="dark"]) .sun {
+    display: block;
+  }
+</style>

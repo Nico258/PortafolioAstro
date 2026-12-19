@@ -17,11 +17,19 @@ interface Link {
 }
 
 export interface TimelineItem {
-  /** Instituciones o empresas enlazadas en la cabecera. */
-  links: Link[];
+  /** Instituciones o empresas de la cabecera; sin `href` se muestran como texto. */
+  links: { label: string; href?: string }[];
   period: string;
   role?: string;
   description: string;
+}
+
+export interface ProjectItem {
+  title: string;
+  tags: string[];
+  description: string;
+  /** Enlaces opcionales; si no hay ninguno, la tarjeta no muestra acciones. */
+  links?: Link[];
 }
 
 interface Content {
@@ -32,12 +40,35 @@ interface Content {
     photoAlt: string;
     newTab: string;
     email: string;
+    theme: string;
+    skip: string;
+    home: string;
+    menu: string;
   };
-  main: { greeting: string; name: string; profile: string; skills: string };
+  nav: {
+    label: string;
+    experience: string;
+    projects: string;
+    education: string;
+    about: string;
+  };
+  hero: {
+    name: string;
+    greeting: string;
+    role: string;
+    roleAt: string;
+    company: string;
+    location: string;
+    intro: string;
+    work: string;
+    cv: string;
+    cvHref: string;
+    experience: string;
+  };
   exp: { subtitle: string; items: TimelineItem[] };
   study: { subtitle: string; items: TimelineItem[] };
   about: { subtitle: string; paragraphsHtml: string[] };
-  projects: { subtitle: string; content: string };
+  projects: { subtitle: string; items: ProjectItem[] };
   footer: { location: string; madeBy: string };
   notFound: { title: string; text: string };
 }
@@ -50,9 +81,9 @@ const UNIMINUTO = "https://www.uniminuto.edu/";
 export const content: Record<Locale, Content> = {
   es: {
     meta: {
-      title: "Nicolas | Desarrollador Backend · nicodev",
+      title: "Nicolas | Desarrollador Full Stack · nicodev",
       description:
-        "Hola 👋, soy Nicolas :) Desarrollador Backend de Colombia 🇨🇴 con experiencia en Java, Spring, SQL y JavaScript.",
+        "Hola 👋, soy Nicolas :) Desarrollador Full Stack de Colombia 🇨🇴 con experiencia en Java, Spring, SQL y JavaScript.",
       ogLocale: "es_CO",
     },
     ui: {
@@ -61,12 +92,25 @@ export const content: Record<Locale, Content> = {
       photoAlt: "Foto de Nicolas",
       newTab: "se abre en una pestaña nueva",
       email: "Enviarme un correo",
+      theme: "Cambiar tema",
+      skip: "Saltar al contenido",
+      home: "Inicio",
+      menu: "Menú",
     },
-    main: {
-      greeting: "Hola",
-      name: "soy Nicolas :)",
-      profile: "Desarrollador Backend. 🇨🇴",
-      skills: "Con habilidades en tecnologías como Java, Spring, Git, SQL y Javascript.",
+    nav: { label: "Principal", experience: "Experiencia", projects: "Proyectos", education: "Estudios", about: "Sobre mí" },
+    hero: {
+      name: "Nicolas",
+      greeting: "Hola, soy Nicolas",
+      role: "Desarrollador Full Stack",
+      roleAt: "Desarrollador Full Stack en Mercado Libre",
+      company: "Mercado Libre",
+      location: "Bogotá, Colombia",
+      intro:
+        "Construyo lo que se ve y lo que no: la arquitectura que hace que todo funcione y la interfaz con la que lo usas.",
+      work: "Conoce mi trabajo",
+      cv: "Ver CV",
+      cvHref: "/cv-es.pdf",
+      experience: "Ver experiencia",
     },
     exp: {
       subtitle: "Experiencia",
@@ -100,26 +144,44 @@ export const content: Record<Locale, Content> = {
           period: "2021",
           description: "Misión TIC 2022.",
         },
-        { links: [{ label: "Rodolfo Llinás IED", href: "http://rodolfollinasied.edu.co/" }], period: "2020", description: "Bachiller." },
+        { links: [{ label: "Rodolfo Llinás IED" }], period: "2020", description: "Bachiller." },
       ],
     },
     about: {
       subtitle: "Sobre Mi",
       paragraphsHtml: [
-        `Soy un apasionado por el desarrollo desde mis días de colegio cuando mi profesor de informática me presentó ${ext("https://scratch.mit.edu/", "Scratch")}, poco después el interés aumentó cuando conocí ${ext("https://code.org/", "code.org")}. Durante un tiempo, me sumergí en la programación en bloques antes de adentrarme con los lenguajes de programación.`,
-        `Cursé la carrera <strong>Tecnología en Informática</strong>, allí conocí varias herramientas de desarrollo. Desde entonces y debido a la constante evolución de la tecnología, me convertí en un autodidacta. Actualmente intento poner en práctica todo mi conocimiento, tanto en mi trabajo como en los proyectos que realizo.`,
-        `Debido a mi visión de crear soluciones que mejoran la vida de los demás, aplico todo lo que aprendo en proyectos que siento que son prácticos no solo para mi, si no para todas las personas que puedan llegar a visitarlos. Pero no toda mi vida es programación, en mis tiempos libres me gusta ejercitarme, compartir con mi familia, jugar videojuegos con mis amigos y fortalecer mi otra pasión,<strong> la música</strong> (Actualmente toco la guitarra 🎸, el ukelele 🎵, piano en progreso 🎹).`,
+        `Desarrollador de software y estudiante de Ingeniería de Software. Empecé arrastrando bloques en ${ext("https://scratch.mit.edu/", "Scratch")} y hoy escribo código que usan millones de personas (la mayoría ni sabe que existo, y ese es justo el objetivo).`,
+        `Llevo más de 3 años construyendo y manteniendo sistemas robustos, tanto de <strong>back-end</strong> como de <strong>front-end</strong>, con la manía de que sean rápidos, confiables y agradables de usar. Si algo tiene que romperse, prefiero que sea en mi pantalla y no en la tuya.`,
+        `Aprendo casi todo por mi cuenta, a punta de documentación y mensajes de error en rojo. Mi meta es simple: usar lo que sé para crear soluciones efectivas y eficientes que le quiten dolores de cabeza a la gente. Fuera del teclado hay música y videojuegos, que me quitan a mí los dolores de cabeza (aunque a veces me los dan).`,
       ],
     },
-    projects: { subtitle: "Proyectos", content: "En proceso ⚙️..." },
-    footer: { location: "Bogotá, Colombia 🇨🇴.", madeBy: "Hecho por Nico :)" },
+    projects: {
+      subtitle: "Proyectos",
+      items: [
+        {
+          title: "DeepFlow · Grupo de conexión",
+          tags: ["Next.js", "TypeScript", "Tailwind CSS"],
+          description:
+            "Plataforma web de mi grupo de conexión con retos y actividades interactivas, sin backend y con métricas anónimas. Ayudó a integrar a los chicos y a que participaran más.",
+          links: [{ label: "Ver sitio", href: "https://www.gcdeepflow.com/" }],
+        },
+        {
+          title: "Nueve días a Belén",
+          tags: ["Phaser", "TypeScript", "Tiled", "Playwright"],
+          description:
+            "Novena interactiva dentro de DeepFlow: juego pixel art de nueve capítulos con motor propio sobre Phaser, mapas en Tiled y pruebas E2E. Construido con IA, cuidando el diseño, la animación y la arquitectura.",
+          links: [{ label: "Ver proyecto", href: "https://www.gcdeepflow.com/novena" }],
+        },
+      ],
+    },
+    footer: { location: "Bogotá, Colombia", madeBy: "Hecho por Nico :)" },
     notFound: { title: "Página no encontrada", text: "Pero te dejo con este tema" },
   },
   en: {
     meta: {
-      title: "Nicolas | Backend Developer · nicodev",
+      title: "Nicolas | Full Stack Developer · nicodev",
       description:
-        "Hi 👋, I'm Nicolas :) Backend Developer from Colombia 🇨🇴 with experience in Java, Spring, SQL and JavaScript.",
+        "Hi 👋, I'm Nicolas :) Full Stack Developer from Colombia 🇨🇴 with experience in Java, Spring, SQL and JavaScript.",
       ogLocale: "en_US",
     },
     ui: {
@@ -128,12 +190,25 @@ export const content: Record<Locale, Content> = {
       photoAlt: "Photo of Nicolas",
       newTab: "opens in a new tab",
       email: "Send me an email",
+      theme: "Toggle theme",
+      skip: "Skip to content",
+      home: "Home",
+      menu: "Menu",
     },
-    main: {
-      greeting: "Hi",
-      name: "I'm Nicolas :)",
-      profile: "Backend Developer. 🇨🇴",
-      skills: "With skills in technologies like Java, Spring, Git, SQL and Javascript.",
+    nav: { label: "Main", experience: "Experience", projects: "Projects", education: "Education", about: "About" },
+    hero: {
+      name: "Nicolas",
+      greeting: "Hi, I'm Nicolas",
+      role: "Full Stack Developer",
+      roleAt: "Full Stack Developer at Mercado Libre",
+      company: "Mercado Libre",
+      location: "Bogotá, Colombia",
+      intro:
+        "I build what you see and what you don't: the architecture that makes everything work and the interface you use to reach it.",
+      work: "See my work",
+      cv: "View CV",
+      cvHref: "/cv-en.pdf",
+      experience: "View experience",
     },
     exp: {
       subtitle: "Experience",
@@ -167,19 +242,37 @@ export const content: Record<Locale, Content> = {
           period: "2021",
           description: "Misión TIC 2022.",
         },
-        { links: [{ label: "Rodolfo Llinás IED", href: "http://rodolfollinasied.edu.co/" }], period: "2020", description: "High school diploma." },
+        { links: [{ label: "Rodolfo Llinás IED" }], period: "2020", description: "High school diploma." },
       ],
     },
     about: {
       subtitle: "About Me",
       paragraphsHtml: [
-        `I have been passionate about development since my school days when my computer science teacher introduced me to ${ext("https://scratch.mit.edu/", "Scratch")}, interest increased shortly after when I discovered ${ext("https://code.org/", "code.org")}. For a while, I immersed myself in block programming before getting into programming languages.`,
-        `I studied <strong>Computer Technology</strong>, there I met several development tools. Since then and due to the constant evolution of technology, I became self-taught. Currently, I try to put all my knowledge into practice, both in my work and in the projects I carry out.`,
-        `Because of my vision of creating solutions that improve the lives of others, I apply everything I learn in projects that I feel are practical not only for me, but for all the people who may come to visit them. But not all my life is programming, in my free time I like to exercise, share with my family, play videogames with my friends and strengthen my other passion,<strong> music</strong> (I currently play guitar 🎸, ukulele 🎵, piano in progress 🎹).`,
+        `Software developer and Software Engineering student. I started dragging blocks around in ${ext("https://scratch.mit.edu/", "Scratch")} and today I write code used by millions of people (most of whom have no idea I exist, which is exactly the point).`,
+        `For over 3 years I've been building and maintaining robust systems, both <strong>back-end</strong> and <strong>front-end</strong>, obsessed with keeping them fast, reliable and pleasant to use. If something has to break, I'd rather it break on my screen than on yours.`,
+        `I'm mostly self-taught, powered by documentation and red error messages. My goal is simple: use what I know to build effective, efficient solutions that take a headache or two off people's plates. Outside the keyboard there's music and video games, which take the headaches off my plate (though sometimes they give me new ones).`,
       ],
     },
-    projects: { subtitle: "Projects", content: "In progress ⚙️..." },
-    footer: { location: "Bogotá, Colombia 🇨🇴.", madeBy: "Made by Nico :)" },
+    projects: {
+      subtitle: "Projects",
+      items: [
+        {
+          title: "DeepFlow · Connection group",
+          tags: ["Next.js", "TypeScript", "Tailwind CSS"],
+          description:
+            "Web platform for my connection group with interactive challenges and activities, no backend and anonymous metrics. It helped bring the younger members together and get them more involved.",
+          links: [{ label: "Visit site", href: "https://www.gcdeepflow.com/" }],
+        },
+        {
+          title: "Nine Days to Bethlehem",
+          tags: ["Phaser", "TypeScript", "Tiled", "Playwright"],
+          description:
+            "Interactive novena inside DeepFlow: a nine-chapter pixel-art game with a custom engine on Phaser, Tiled maps and E2E tests. Built with AI, with care for the design, the animation and the architecture.",
+          links: [{ label: "View project", href: "https://www.gcdeepflow.com/novena" }],
+        },
+      ],
+    },
+    footer: { location: "Bogotá, Colombia", madeBy: "Made by Nico :)" },
     notFound: { title: "Page Not Found", text: "But I'll leave you with this song" },
   },
 };
